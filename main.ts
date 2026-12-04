@@ -9,6 +9,8 @@
 //   - Every item must be a string shaped like
 //     https://x.com/<handle>/status/<digits> (twitter.com, www./mobile.
 //     prefixes and /i/web/status/<id> forms are read the same way).
+//   - Every status id must be 15 to 20 digits: X snowflake ids are 19
+//     digits today, and anything shorter or longer is not a post id.
 //   - All posts must come from one and the same X account.
 //   - No status id may appear twice, in any address form.
 //   - Every validation problem is collected and reported together; the
@@ -39,6 +41,10 @@ function parsePost(raw, index, errors) {
   }
   const id = m[1] ?? m[3];
   const handle = m[2] ?? null;
+  if (!/^\d{15,20}$/.test(id)) {
+    errors.push(`posts[${index}]: status id is not 15-20 digits: ${id}`);
+    return null;
+  }
   if (handle === null) {
     // /i/web/status/<id> carries no handle; the account check below
     // treats it as unknown and flags it unless it is the only post.
